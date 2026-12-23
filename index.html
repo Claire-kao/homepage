@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 東京・京都跨年行（V10 手機版面優化）</title>
+  <style>
+    :root {
+      --bg: #f4f8fc;
+      --surface: #ffffff;
+      --primary-dark: #0f3d6e;
+      --primary: #1d64a6;
+      --primary-light: #e6f1fb;
+      --primary-border: #c5dcf2;
+      --text-main: #1a2b3c;
+      --text-muted: #52687d;
+      --transit-bg: #eef5fc;
+      --transit-border: #9ec5e8;
+      --food-bg: #fff8ee;
+      --food-border: #f0d0a0;
+      --food-text: #8c5200;
+      --hotel-bg: #f2f9f5;
+      --hotel-border: #b8dfc6;
+      --hotel-text: #1b5e38;
+      --alert-bg: #fef4f4;
+      --alert-border: #f2c2c2;
+      --alert-text: #992626;
+      --shadow: 0 4px 14px rgba(15, 61, 110, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.55;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 16px 14px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.4px; }
+    header p { font-size: 0.82rem; color: #d9ebfb; margin-top: 4px; }
+
+    /* Sticky Single-Day Tabs */
+    .nav-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(244, 248, 252, 0.96);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--primary-border);
+    }
+    .day-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .day-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--primary-border);
+      background: var(--surface);
+      color: var(--primary-dark);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(15, 61, 110, 0.25);
+    }
+    .tab-btn.tax-tab {
+      border-color: #d9b26f;
+      background: #fffaf0;
+      color: #7c4d00;
+    }
+    .tab-btn.tax-tab.active {
+      background: #8c5200;
+      color: #fff;
+      border-color: #8c5200;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 0; }
+
+    /* Weather Card */
+    .weather-card {
+      background: linear-gradient(135deg, #ffffff, #edf5fd);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .weather-left { display: flex; align-items: center; gap: 12px; }
+    .weather-icon { font-size: 2rem; line-height: 1; }
+    .weather-city { font-size: 0.85rem; font-weight: 700; color: var(--primary-dark); }
+    .weather-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .weather-right { text-align: right; }
+    .weather-temp { font-size: 1.18rem; font-weight: 700; color: var(--primary-dark); }
+    .weather-rain { font-size: 0.78rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
+
+    /* Quick Meta Bar (Flight / Hotel) */
+    .meta-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .meta-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--primary-border);
+      background: var(--surface);
+      box-shadow: 0 2px 6px rgba(15, 61, 110, 0.04);
+    }
+    .meta-pill.flight {
+      background: #edf4fc;
+      border-color: #a9caec;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .meta-pill.hotel {
+      background: var(--hotel-bg);
+      border-color: var(--hotel-border);
+      color: var(--hotel-text);
+      font-weight: 600;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .meta-pill.hotel > span {
+      flex: 1 1 180px;
+      min-width: 0;
+      word-break: break-word;
+    }
+    .hotel-map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      color: var(--hotel-text);
+      border: 1px solid var(--hotel-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(27, 94, 56, 0.08);
+    }
+
+    /* Day Card */
+    .day-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--primary-border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .day-header {
+      background: var(--primary-light);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--primary-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .day-title { font-size: 1.02rem; font-weight: 700; color: var(--primary-dark); }
+    .day-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .tip-box {
+      background: #f5f9ff;
+      border-left: 4px solid var(--primary);
+      margin: 12px 16px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--primary-dark);
+    }
+
+    .timeline { padding: 12px 16px; }
+    .event {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px dashed #e1ecf6;
+      align-items: start;
+    }
+    .event:last-child { border-bottom: none; padding-bottom: 4px; }
+    .event-time {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.86rem;
+      background: var(--primary-light);
+      text-align: center;
+      padding: 4px 0;
+      border-radius: 8px;
+    }
+    .event-body { min-width: 0; word-break: break-word; overflow-wrap: anywhere; }
+    .event-body h3 { font-size: 0.96rem; color: var(--text-main); margin-bottom: 4px; }
+    .event-note { font-size: 0.84rem; color: var(--text-muted); white-space: pre-line; margin-bottom: 6px; }
+
+    .badge-transit {
+      display: block;
+      background: var(--transit-bg);
+      border: 1px solid var(--transit-border);
+      color: var(--primary-dark);
+      font-size: 0.81rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin: 6px 0;
+    }
+    .badge-food {
+      display: block;
+      background: var(--food-bg);
+      border: 1px solid var(--food-border);
+      color: var(--food-text);
+      font-size: 0.81rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin: 6px 0;
+    }
+
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      color: var(--primary);
+      text-decoration: none;
+      background: #f0f6fc;
+      border: 1px solid var(--primary-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin: 4px 6px 0 0;
+    }
+
+    /* Tax Refund Section */
+    .tax-section { padding: 16px; }
+    .tax-block {
+      margin-bottom: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      background: #f8fbff;
+      border: 1px solid var(--primary-border);
+    }
+    .tax-block.highlight {
+      background: var(--alert-bg);
+      border-color: var(--alert-border);
+    }
+    .tax-block h3 { font-size: 0.95rem; color: var(--primary-dark); margin-bottom: 8px; }
+    .tax-block.highlight h3 { color: var(--alert-text); }
+    .tax-block ul { padding-left: 18px; font-size: 0.85rem; color: var(--text-main); }
+    .tax-block li { margin-bottom: 6px; }
+    .tax-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .tax-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #fff;
+      border: 1px solid var(--primary-border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+    .step-num {
+      flex: 0 0 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary-dark);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Checklist */
+    .checklist-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--primary-border);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .checklist-card h2 { font-size: 0.98rem; color: var(--primary-dark); margin-bottom: 10px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #f8fbff;
+      border: 1px solid #e4eef7;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--primary); }
+    .check-item.done span { text-decoration: line-through; color: #8aa0b5; }
+
+    /* Bottom Mobile Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.97);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--primary-border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+    }
+    .nav-arrow {
+      flex: 1;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .nav-arrow:disabled { opacity: 0.38; cursor: not-allowed; }
+    .page-indicator {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>2026 東京・京都跨年行</h1>
+    <p>12/25 (五) – 1/1 (五) · 每日獨立檢視版</p>
+  </header>
+
+  <div class="nav-wrapper">
+    <div class="day-tabs" id="dayTabs"></div>
+  </div>
+
+  <main class="container">
+    <div id="weatherContainer"></div>
+    <div id="pageContent"></div>
+  </main>
+
+  <div class="bottom-bar" id="bottomBar">
+    <button class="nav-arrow" id="prevBtn">← 前一天</button>
+    <div class="page-indicator" id="pageIndicator">1 / 9</div>
+    <button class="nav-arrow" id="nextBtn">下一天 →</button>
+  </div>
+
+  <script>
+    const tripData = [
+      {
+        id: "day1", isoDate: "2026-12-25", tab: "12/25 移動", date: "12/25 (五)",
+        cityName: "東京", lat: 35.6762, lon: 139.6503,
+        flight: "✈️ 星宇 JX800｜桃園 T1 08:25 → 成田 T2 12:35",
+        hotel: "🏨 住宿：三交インGrande東京浜松町（Sanco Inn Grande Tokyo Hamamatsuchō）",
+        hotelMap: "https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E4%BA%A4%E3%82%A4%E3%83%B3Grande%E6%9D%B1%E4%BA%AC%E6%B5%9C%E6%9D%BE%E7%94%BA",
+        theme: "抵達東京・聖誕市集與六本木燈海",
+        tip: "💡 動線順暢度：12:35 抵達成田，預計出關＋搭車到市區放行李約 15:30–16:00，休息一下剛好接 18:00 芝公園聖誕市集與 20:00 六本木藍白燈海。",
+        events: [
+          {
+            time: "08:25", title: "桃園機場 T1 起飛（JX800）→ 12:35 抵達成田機場 T2",
+            transit: "成田 T2 出關後，推薦搭「京成 Access 特快（往羽田機場方向）」免轉車直達「大門站」（約 60 分鐘），步行約 4 分鐘即達飯店；或搭 Skyliner 至日暮里轉 JR 山手線至「濱松町站」（南口步行 3 分鐘）。",
+            food: "午餐建議：機上已供餐，抵達成田機場或市區後可簡單吃點心、咖啡，把胃留給晚上的聖誕市集！",
+            note: "桃園第一航廈（T1）報到登機，抵達成田第二航廈（T2）；登機門請以當日機場螢幕為準。", maps: [{ label: "成田國際機場 T2", q: "成田国際空港 第2ターミナル" }, { label: "三交インGrande東京浜松町", q: "三交インGrande東京浜松町" }]
+          },
+          {
+            time: "18:00", title: "芝公園聖誕市集（同框東京鐵塔）",
+            transit: "從飯店（濱松町／大門）步行約 10–12 分鐘即可抵達芝公園，或從「大門站」搭都營大江戶線 1 站至「赤羽橋站」（步行 5 分）。",
+            food: "晚餐建議：市集內享用熱紅酒、德國香腸、燉牛肉與甜點（戶外較冷記得多穿一層）。",
+            note: "", maps: [{ label: "芝公園", q: "芝公園" }, { label: "東京鐵塔", q: "東京鐵塔" }]
+          },
+          {
+            time: "20:00", title: "六本木之丘藍白燈海（欅坂通）",
+            transit: "從「赤羽橋站」搭都營大江戶線往大門/新宿方向，僅 2 站（約 4 分鐘）直達「六本木站」3號出口，步行 4 分。",
+            food: "消夜/甜點備選：六本木之丘周邊 HARBS 水果千層、Afuri 柚子鹽拉麵或鳥貴族。",
+            note: "拍東京鐵塔與藍白燈海同框的最佳位置在欅坂通中段天橋附近。",
+            maps: [{ label: "六本木之丘", q: "Roppongi Hills" }]
+          }
+        ]
+      },
+      {
+        id: "day2", isoDate: "2026-12-26", tab: "12/26 鎌倉", date: "12/26 (六)",
+        cityName: "鎌倉", lat: 35.3192, lon: 139.5467,
+        flight: "",
+        hotel: "🏨 住宿：三交インGrande東京浜松町（續住）",
+        hotelMap: "https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E4%BA%A4%E3%82%A4%E3%83%B3Grande%E6%9D%B1%E4%BA%AC%E6%B5%9C%E6%9D%BE%E7%94%BA",
+        theme: "鎌倉・江之島 & 台場彩虹大橋煙火",
+        tip: "💡 動線順暢度：從鎌倉一路搭江之電往西（長谷 → 七里濱 → 鎌倉高校前 → 藤澤），最後搭 JR 直回「新橋站」轉百合海鷗線去台場，完全不折返！",
+        events: [
+          {
+            time: "08:00", title: "東京車站出發往鎌倉",
+            transit: "搭乘「JR 橫須賀線」往逗子/久里濱方向，免轉車直達「鎌倉站」（約 55 分鐘）。",
+            note: "在鎌倉站江之電窗口購買「江之電一日券（のりおりくん）」800 日圓。",
+            maps: [{ label: "東京車站", q: "東京駅" }, { label: "鎌倉站", q: "鎌倉駅" }]
+          },
+          {
+            time: "10:00", title: "鶴岡八幡宮＋小町通商店街",
+            food: "午餐＆點心建議：\n• 小町通必買：豐島屋鴿子餅乾、抹茶冰淇淋、炸肉餅\n• 午餐正餐：小町通「鎌倉茶屋」、或「秋本」吻仔魚丼（しらす丼）",
+            note: "鎌倉站東口步行 5–10 分鐘即達。",
+            maps: [{ label: "鶴岡八幡宮", q: "鶴岡八幡宮" }, { label: "豐島屋", q: "豊島屋 本店" }]
+          },
+          {
+            time: "12:30", title: "高德院鎌倉大佛＋長谷寺",
+            transit: "從鎌倉站搭「江之電」至「長谷站」（約 5 分鐘），步行 7 分鐘到長谷寺、10 分鐘到高德院。",
+            note: "可順便看長谷寺的觀景台海景。",
+            maps: [{ label: "鎌倉大佛", q: "高徳院 鎌倉大仏" }, { label: "長谷寺", q: "長谷寺 鎌倉" }]
+          },
+          {
+            time: "15:00", title: "鎌倉高校前平交道＋七里濱海景咖啡",
+            transit: "從長谷站搭江之電往藤澤方向：先在「七里濱站」喝咖啡看海，再搭 1 站至「鎌倉高校前站」拍夕陽平交道（約 15:30–16:15 光線最美）。",
+            food: "下午茶推薦：Bills 七里濱（經典鬆餅與海景）、Pacific DRIVE-IN。",
+            note: "", maps: [{ label: "鎌倉高校前平交道", q: "鎌倉高校前駅 踏切" }, { label: "七里濱", q: "七里ヶ浜" }]
+          },
+          {
+            time: "16:30", title: "前往台場彩虹大橋煙火（19:00 施放）",
+            transit: "從「鎌倉高校前」搭江之電至終點「藤澤站」（約 16 分）→ 轉乘「JR 東海道線」往東京方向至「新橋站」（約 45 分）→ 轉「百合海鷗線」至「台場海濱公園站」（約 13 分）。",
+            food: "晚餐建議：\n• 台場 Aqua City / DiverCity 內用餐（如金子半之助、田中商店拉麵，或改至銀座/澀谷吃美登利壽司）\n• 建議 18:15 前先到海濱公園佔位看煙火！",
+            note: "", maps: [{ label: "台場海濱公園", q: "お台場海浜公園" }]
+          }
+        ]
+      },
+      {
+        id: "day3", isoDate: "2026-12-27", tab: "12/27 迪士尼", date: "12/27 (日)",
+        cityName: "東京（浦安）", lat: 35.6329, lon: 139.8804,
+        flight: "",
+        hotel: "🏨 住宿：三交インGrande東京浜松町（續住）",
+        hotelMap: "https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E4%BA%A4%E3%82%A4%E3%83%B3Grande%E6%9D%B1%E4%BA%AC%E6%B5%9C%E6%9D%BE%E7%94%BA",
+        theme: "東京迪士尼夢幻整日",
+        tip: "💡 省時提醒：搭 JR 京葉線到「舞濱站」即可抵達。早上入園立刻在官方 App 抽「Standby Pass」或購買「DPA 尊享卡」節省排隊時間。",
+        events: [
+          {
+            time: "08:00", title: "東京迪士尼（入園）",
+            transit: "東京車站轉乘「JR 京葉線 / 武藏野線」至「舞濱站」（約 15 分鐘）。注意東京站京葉線月台較遠，預留 10 分鐘步行轉乘！",
+            food: "午餐建議：迪士尼園區內「紅心女王宴會大廳」（漢堡排/烤雞）或「廣場樓閣餐廳」。避開 12:00–13:00 尖峰，11:15 前用餐最快！",
+            note: "", maps: [{ label: "東京迪士尼", q: "Tokyo Disneyland" }]
+          },
+          {
+            time: "18:00", title: "晚餐 & 等待夜間煙火（20:30）",
+            food: "晚餐建議：園區內「水晶宮餐廳」或邊逛邊吃煙燻火雞腿、米奇吉拿棒。天氣冷記得提前買熱飲。",
+            note: "", maps: []
+          },
+          {
+            time: "21:00", title: "散場回市區",
+            transit: "從舞濱站搭 JR 京葉線回東京站（散場人潮多，建議跟著指示牌走）。",
+            note: "", maps: []
+          }
+        ]
+      },
+      {
+        id: "day4", isoDate: "2026-12-28", tab: "12/28 市區", date: "12/28 (一)",
+        cityName: "東京", lat: 35.6762, lon: 139.6503,
+        flight: "",
+        hotel: "🏨 住宿：上野廣小路華盛頓 R&B 飯店（Check-in）",
+        hotelMap: "https://www.google.com/maps/search/?api=1&query=R%26B%E3%83%9B%E3%83%86%E3%83%AB%E4%B8%8A%E9%87%8E%E5%BA%83%E5%B0%8F%E8%B7%AF",
+        theme: "澀谷・惠比壽・原宿・秋葉原 → 上野入住",
+        tip: "💡 換飯店小撇步：今天入住「上野廣小路華盛頓 R&B 飯店」，建議退房後直接先將行李拿到上野飯店寄放，再輕裝搭山手線去惠比壽，晚上逛完秋葉原只要 1 站就回飯店超輕鬆！",
+        events: [
+          {
+            time: "08:00", title: "退房 & 寄放行李",
+            transit: "建議方案 A（最省時）：直接將行李帶至今晚飯店「上野廣小路華盛頓 R&B」寄放。\n方案 B：原訂澀谷站寄放（大型置物櫃較搶手，建議早點到）。",
+            note: "", maps: [{ label: "上野廣小路R&B", q: "R&Bホテル上野広小路" }, { label: "澀谷站", q: "渋谷駅" }]
+          },
+          {
+            time: "11:00", title: "敘敘苑午餐（11:30 惠比壽花園廣場店）",
+            transit: "搭 JR 山手線至「惠比壽站」，從東口走 Sky Walk 連通道步行 5 分鐘至花園廣場 38/39 樓。",
+            food: "午餐：敘敘苑高空商業午餐（CP 值最高！建議務必提前線上訂位）。",
+            note: "", maps: [{ label: "敘敘苑 惠比壽", q: "叙々苑 恵比寿ガーデンプレイス店" }]
+          },
+          {
+            time: "14:00", title: "原宿・表參道・貓街逛街",
+            transit: "從惠比壽站搭 JR 山手線往澀谷方向 2 站直達「原宿站」（約 5 分鐘）。一路往下逛到貓街、表參道。",
+            food: "下午茶推薦：GARIGUETTE 圓形千層派、Blue Bottle 藍瓶咖啡、Luke's Lobster 龍蝦堡。",
+            note: "• 竹下通（平價流行與雜貨）\n• 表參道（精品旗艦店與建築）\n• 裏原宿與貓街（潮牌與古著）",
+            maps: [{ label: "竹下通", q: "竹下通り" }, { label: "表參道", q: "表参道" }, { label: "貓街", q: "キャットストリート 原宿" }]
+          },
+          {
+            time: "18:00", title: "秋葉原",
+            transit: "從表參道站搭銀座線到「末廣町站」（約 20 分，直達電器街北側），或從原宿搭 JR 山手線至「秋葉原站」（約 27 分）。",
+            food: "晚餐建議：秋葉原「牛かつ 壱弐参」（炸牛排）、「九州じゃんがら拉麵」或回上野吃「上野肉の大山 / 一蘭」。",
+            note: "", maps: [{ label: "秋葉原", q: "秋葉原" }]
+          },
+          {
+            time: "21:00", title: "入住：上野廣小路華盛頓 R&B 飯店",
+            transit: "從秋葉原站搭「JR 山手線 / 京濱東北線」僅 1 站至「御徒町站」，步行 3 分鐘即達飯店！",
+            note: "", maps: [{ label: "上野廣小路R&B", q: "R&Bホテル上野広小路" }]
+          }
+        ]
+      },
+      {
+        id: "day5", isoDate: "2026-12-29", tab: "12/29 移動京都", date: "12/29 (二)",
+        cityName: "京都", lat: 35.0116, lon: 135.7681,
+        flight: "",
+        hotel: "🏨 住宿：APA 飯店 京都站東（Check-in）",
+        hotelMap: "https://www.google.com/maps/search/?api=1&query=%E3%82%A2%E3%83%91%E3%83%9B%E3%83%86%E3%83%AB%20%E4%BA%AC%E9%83%BD%E9%A7%85%E6%9D%B1",
+        theme: "東京神社巡禮 → 新幹線前往京都",
+        tip: "💡 動線順暢度：從「上野廣小路」搭銀座線是一條直線串聯【淺草寺 → 日本橋(小網神社) → 溜池山王(日枝神社)】，最後回東京站搭新幹線往京都！",
+        events: [
+          {
+            time: "08:30", title: "淺草寺（退房行李寄放飯店或上野站）",
+            transit: "從飯店旁的「上野廣小路站」搭東京地鐵「銀座線」直達「淺草站」（約 6 分鐘，免轉車）。",
+            food: "早餐/點心：花月堂菠蘿麵包、雷門周邊咖啡廳。",
+            note: "早上的淺草寺人少好拍，仲見世通約 9:00–10:00 陸續開門。",
+            maps: [{ label: "淺草寺", q: "浅草寺" }]
+          },
+          {
+            time: "10:15", title: "小網神社 & 日枝神社",
+            transit: "從淺草站搭「銀座線」至「日本橋站」步行 6 分至小網神社（洗錢財運必拜）→ 再搭銀座線至「溜池山王站」步行 3 分至日枝神社（紅色鳥居）。",
+            note: "兩間神社皆離銀座線超近，若時間緊迫可擇一深度參拜。",
+            maps: [{ label: "小網神社", q: "小網神社" }, { label: "日枝神社", q: "日枝神社 東京" }]
+          },
+          {
+            time: "12:00", title: "東京車站搭新幹線 → 京都（約 2 小時 15 分）",
+            transit: "回上野拿行李後搭 JR 至「東京車站」，轉乘「東海道新幹線（のぞみ Nozomi）」直達京都站。",
+            food: "午餐建議：東京車站「駅弁屋 祭」買一份豪華鐵路便當，邊搭新幹線邊吃！若劃到「E 席（右側靠窗）」有機會看到富士山。",
+            note: "", maps: [{ label: "東京車站", q: "東京駅" }, { label: "京都車站", q: "京都駅" }]
+          },
+          {
+            time: "15:00", title: "APA 飯店（京都站東）辦理入住",
+            transit: "京都站中央口出來向右步行約 4–5 分鐘即達。",
+            note: "", maps: [{ label: "APA 京都站東", q: "アパホテル 京都駅東" }]
+          },
+          {
+            time: "16:30", title: "鴨川散步 & 先斗町/河原町晚餐",
+            transit: "京都站搭地鐵烏丸線至「四條站」轉阪急至「京都河原町站」（或直接搭公車/計程車約 10 分鐘至四條大橋）。",
+            food: "晚餐建議：先斗町「六傳屋」胡麻擔擔麵、河原町「京都勝牛」炸牛排、或「名代豬排 かつくら」。",
+            note: "", maps: [{ label: "鴨川", q: "鴨川 京都" }, { label: "先斗町", q: "先斗町" }]
+          }
+        ]
+      },
+      {
+        id: "day6", isoDate: "2026-12-30", tab: "12/30 下鴨/嵐山", date: "12/30 (三)",
+        cityName: "京都", lat: 35.0116, lon: 135.7681,
+        flight: "",
+        hotel: "🏨 住宿：APA 飯店 京都站東（續住）",
+        hotelMap: "https://www.google.com/maps/search/?api=1&query=%E3%82%A2%E3%83%91%E3%83%9B%E3%83%86%E3%83%AB%20%E4%BA%AC%E9%83%BD%E9%A7%85%E6%9D%B1",
+        theme: "下鴨神社・出町柳・嵐山・鴨川",
+        tip: "💡 關鍵提醒：下鴨神社在東北邊、嵐山在最西邊。今天採用「電車優先、不搭公車塞車」的順時針路線！",
+        events: [
+          {
+            time: "09:00", title: "下鴨神社＋糺之森＋河合神社",
+            transit: "從京都站搭「JR 奈良線」1站至「東福寺站」→ 轉乘「京阪本線」直達終點「出町柳站」（約 25 分），步行 10 分鐘進入糺之森。",
+            note: "可順逛祈求美貌良緣的河合神社（鏡繪馬）與御手洗池水占籤。",
+            maps: [{ label: "下鴨神社", q: "下鴨神社" }, { label: "河合神社", q: "河合神社" }]
+          },
+          {
+            time: "11:45", title: "出町柳商圈午餐 & 必吃點心",
+            food: "午餐＆點心建議：\n• 出町ふたば（名代豆大福，超人氣需排隊但前進很快）\n• 加茂みたらし茶屋（元祖御手洗烤糰子）\n• 午餐正餐：「お多福」烏龍麵或出町商店街小食堂",
+            note: "", maps: [{ label: "出町ふたば", q: "出町ふたば" }, { label: "加茂みたらし茶屋", q: "加茂みたらし茶屋" }]
+          },
+          {
+            time: "13:30", title: "移動前往嵐山（約 50–60 分）",
+            transit: "最不塞車路線：從「出町柳」搭京阪電車至「三條」→ 轉地鐵東西線至「太秦天神川」→ 轉「嵐電（京福電車）」直達「嵐山站」！",
+            note: "嵐山冬季 16:30 後就天黑了，建議 13:30 左右出發才能玩得從容。",
+            maps: [{ label: "嵐電嵐山站", q: "嵐山駅 京福" }]
+          },
+          {
+            time: "14:30", title: "嵐山（渡月橋・天龍寺・竹林小徑・野宮神社）",
+            food: "下午茶推薦：% Arabica 嵐山咖啡（渡月橋旁）、中村屋可樂餅、嵐山よしむら蕎麥麵。",
+            note: "若想搭「嵯峨野小火車」，冬季班次常調整或遇歲末運休，建議出發前先查官網票況。",
+            maps: [{ label: "渡月橋", q: "渡月橋" }, { label: "天龍寺", q: "天龍寺" }, { label: "野宮神社", q: "野宮神社" }]
+          },
+          {
+            time: "18:00", title: "返回市區 / 鴨川周邊晚餐",
+            transit: "從「JR 嵯峨嵐山站」搭 JR 嵯峨野線免轉車直達「京都站」（僅約 16 分鐘！最快最舒服）。",
+            food: "晚餐建議：京都站「拉麵小路」、Porta 地下街「東洋亭」漢堡排，或「弘燒肉」。",
+            note: "", maps: [{ label: "京都車站", q: "京都駅" }]
+          }
+        ]
+      },
+      {
+        id: "day7", isoDate: "2026-12-31", tab: "12/31 跨年", date: "12/31 (四)",
+        cityName: "京都", lat: 35.0116, lon: 135.7681,
+        flight: "",
+        hotel: "🏨 住宿：APA 飯店 京都站東（續住）",
+        hotelMap: "https://www.google.com/maps/search/?api=1&query=%E3%82%A2%E3%83%91%E3%83%9B%E3%83%86%E3%83%AB%20%E4%BA%AC%E9%83%BD%E9%A7%85%E6%9D%B1",
+        theme: "伏見稻荷・宇治平等院・八坂神社跨年",
+        tip: "💡 動線超順：伏見稻荷與宇治都在同一條「JR 奈良線」上，往南玩一趟非常順暢！晚上記得穿最保暖的衣服（跨年戶外體感約 1–3°C）。",
+        events: [
+          {
+            time: "09:30", title: "伏見稻荷大社（千本鳥居）",
+            transit: "從京都站搭「JR 奈良線」（普通列車）僅 2 站（約 5 分鐘）直達「稻荷站」，出站就是神社正門！",
+            note: "不用爬到山頂，走到「四ツ辻」觀景台折返拍照即可，約 1.5 小時。",
+            maps: [{ label: "伏見稻荷大社", q: "伏見稲荷大社" }]
+          },
+          {
+            time: "12:00", title: "JR 宇治・平等院（表參道午餐＋抹茶）",
+            transit: "從「JR 稻荷站」搭「JR 奈良線」往南直達「JR 宇治站」（快速車約 18–25 分鐘）。",
+            food: "午餐＆抹茶推薦：\n• 中村藤吉本店 / 伊藤久右衛門（抹茶蕎麥麵＋抹茶聖代，建議一到先抽號碼牌！）\n• 平等院表參道散步小吃（抹茶章魚燒、茶丸子）",
+            note: "特別留意：12/31 日本跨年夜很多餐廳會在 17:00–18:00 提早打烊，建議午餐吃飽、下午先確認晚餐。",
+            maps: [{ label: "平等院", q: "平等院" }, { label: "中村藤吉本店", q: "中村藤吉本店" }]
+          },
+          {
+            time: "17:00", title: "回飯店休息保暖 & 跨年夜晚餐",
+            transit: "搭 JR 奈良線快速車直回「京都站」（約 17 分鐘）。",
+            food: "跨年晚餐建議：依日本習俗可吃「年越蕎麥麵（年越しそば）」！京都站內或伊勢丹百貨有許多餐廳營業至 20:00 左右，建議提早吃。",
+            note: "", maps: []
+          },
+          {
+            time: "22:00", title: "跨年參拜：八坂神社（をけら詣り）",
+            transit: "京都站搭市營巴士 206/100 路，或直接搭計程車前往「祇園／八坂神社」（跨年夜周邊會有交通管制，建議早點出門並提早下車步行）。",
+            note: "12/31 夜間京都市營地下鐵與部分電車有通宵行駛，回程可利用「祇園四條站」或「四條站」確認加班車資訊。",
+            maps: [{ label: "八坂神社", q: "八坂神社" }]
+          }
+        ]
+      },
+      {
+        id: "day8", isoDate: "2027-01-01", tab: "1/1 返程", date: "1/1 (五)",
+        cityName: "京都／關西機場", lat: 34.4320, lon: 135.2304,
+        flight: "✈️ 星宇 JX823｜關西機場 T1 14:00 → 桃園 T1 16:20",
+        hotel: "🏨 退房：APA 飯店 京都站東",
+        hotelMap: "https://www.google.com/maps/search/?api=1&query=%E3%82%A2%E3%83%91%E3%83%9B%E3%83%86%E3%83%AB%20%E4%BA%AC%E9%83%BD%E9%A7%85%E6%9D%B1",
+        theme: "返程回台灣（預留退稅時間）",
+        tip: "💡 時間抓剛剛好：已訂妥 10:30 京都站發車的 Haruka（11:30 抵關西機場），距離 14:00 起飛有 2.5 小時，建議 10:15 前就到京都站 30 號月台候車！",
+        events: [
+          {
+            time: "10:30", title: "Haruka 特急：京都 → 關西機場（車廂 9-1A）",
+            transit: "🚆 已訂票：10:30 京都站 30 號月台發車 → 11:30 抵達關西國際機場（往第一航廈 T1）\n💺 座位：9 號車廂 1A（指定席）",
+            food: "早午餐建議：可於 10:10 前在京都車站內「志津屋」買炸牛排三明治或飯糰帶上車吃，或抵關西機場報到後於航廈用餐。",
+            note: "⚠️ 如有購買「退稅商品」，請先點下一頁《退稅須知》確認海關自助機掃描流程再托運行李！",
+            maps: [{ label: "京都車站", q: "京都駅" }, { label: "關西國際機場", q: "関西国際空港" }]
+          },
+          {
+            time: "14:00", title: "關西機場 T1 起飛（JX823）→ 16:20 抵達桃園 T1",
+            transit: "關西機場第一航廈（T1）報到登機，返抵桃園第一航廈（T1）🏠（登機門請以當日機場螢幕為準）",
+            note: "", maps: []
+          }
+        ]
+      }
+    ];
+
+    const checklistItems = [
+      "確認 12/25–12/28 三交インGrande東京浜松町訂房憑證",
+      "預訂 12/28 敘敘苑惠比壽花園廣場店（11:30）",
+      "預訂 12/29 新幹線東京→京都車票（E 席看富士山）",
+      "確認 12/30 嵯峨野小火車冬季是否營運與票況",
+      "確認 12/31 跨年夜晚餐（日本多數餐廳提早打烊）",
+      "確認 1/1 Haruka 10:30 電子車票（9號車 1A）",
+      "護照、日幣現金、信用卡、行動電源與 eSIM"
+    ];
+
+    let activeIndex = 0; // 0..7 days, 8 = tax refund & checklist page
+    const TOTAL_PAGES = 9;
+    const weatherCache = {};
+
+    function decodeWMO(code) {
+      if (code === 0) return { icon: "☀️", text: "晴朗" };
+      if ([1, 2, 3].includes(code)) return { icon: "⛅", text: "多雲時晴" };
+      if ([45, 48].includes(code)) return { icon: "🌫️", text: "有霧" };
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { icon: "🌧️", text: "有雨，記得帶傘" };
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return { icon: "❄️", text: "有雪，注意保暖防滑" };
+      return { icon: "🌤️", text: "陰時多雲" };
+    }
+
+    async function loadWeather(day) {
+      const container = document.getElementById("weatherContainer");
+      if (!day) { container.innerHTML = ""; return; }
+
+      const cacheKey = `${day.isoDate}_${day.lat}`;
+      container.innerHTML = `<div class="weather-card"><div class="weather-city">正在載入 ${day.cityName}（${day.date}）天氣...</div></div>`;
+
+      try {
+        let data = weatherCache[cacheKey];
+        if (!data) {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${day.lat}&longitude=${day.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&start_date=${day.isoDate}&end_date=${day.isoDate}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("API error");
+          const json = await res.json();
+          if (json.daily && json.daily.time && json.daily.time.length > 0) {
+            data = {
+              code: json.daily.weather_code[0],
+              max: Math.round(json.daily.temperature_2m_max[0]),
+              min: Math.round(json.daily.temperature_2m_min[0]),
+              rain: json.daily.precipitation_probability_max[0] ?? 0
+            };
+            weatherCache[cacheKey] = data;
+          }
+        }
+        if (!data) throw new Error("No data");
+        const w = decodeWMO(data.code);
+        container.innerHTML = `
+          <div class="weather-card">
+            <div class="weather-left">
+              <div class="weather-icon">${w.icon}</div>
+              <div>
+                <div class="weather-city">${day.cityName} 當地預報 · ${day.date}</div>
+                <div class="weather-desc">${w.text}</div>
+              </div>
+            </div>
+            <div class="weather-right">
+              <div class="weather-temp">${data.min}° / ${data.max}°C</div>
+              <div class="weather-rain">降雨機率 ${data.rain}%</div>
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        container.innerHTML = `
+          <div class="weather-card">
+            <div>
+              <div class="weather-city">${day.cityName} · ${day.date}</div>
+              <div class="weather-desc">暫時無法取得即時預報（請確認網路連線，或尚未進入預報區間）</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderTaxAndChecklistPage() {
+      const saved = JSON.parse(localStorage.getItem("tokyo_kyoto_2026_v10_checks") || "{}");
+      const checklistHtml = checklistItems.map((text, idx) => `
+        <label class="check-item ${saved[idx] ? 'done' : ''}">
+          <input type="checkbox" data-idx="${idx}" ${saved[idx] ? 'checked' : ''} />
+          <span>${text}</span>
+        </label>
+      `).join("");
+
+      return `
+        <article class="day-card">
+          <div class="day-header" style="background:#fff4df; border-bottom-color:#f0d0a0;">
+            <div class="day-title" style="color:#7c4d00;">🧾 日本退稅新制與注意事項</div>
+            <span class="day-badge" style="background:#8c5200;">2026 最新必看</span>
+          </div>
+          <div class="tax-section">
+            <div class="tax-block highlight">
+              <h3>🚨 最重要提醒：2026年11月起「先付含稅價、離境再退稅」新制！</h3>
+              <ul>
+                <li>自 <strong>2026 年 11 月 1 日</strong>起，日本正式實施免稅<strong>「退稅方式（リファンド方式）」</strong>：結帳時不再當場扣稅，而是<strong>先支付含稅價格（10% 或 8%）</strong>。</li>
+                <li>商店會將購買紀錄與護照資訊電子化傳送至國稅廳，等<strong>離境機場時經海關確認攜帶出境</strong>，才會退還消費稅！</li>
+              </ul>
+            </div>
+
+            <div class="tax-block">
+              <h3>✅ 新制 3 大好處</h3>
+              <ul>
+                <li><strong>取消「消耗品防拆密封袋」</strong>：藥妝、零食不再被強制包起來，整理行李超輕鬆！</li>
+                <li><strong>取消「一般品與消耗品分開計算」</strong>：全部商品合併計算金額即可。</li>
+                <li><strong>取消「50 萬日圓上限」</strong>：藥妝、化妝品、保健品不再受單日同店上限限制。</li>
+              </ul>
+            </div>
+
+            <div class="tax-block">
+              <h3>📋 機場退稅標準流程（1/1 關西機場 JX823 必看）</h3>
+              <div class="tax-steps">
+                <div class="tax-step">
+                  <div class="step-num">1</div>
+                  <div><strong>購物結帳（同日同店滿未稅 5,000 日圓）</strong>：出示護照正本（不能用影本或手機照片），先付含稅價，保留退稅說明單/收據。</div>
+                </div>
+                <div class="tax-step">
+                  <div class="step-num">2</div>
+                  <div><strong>抵達機場「先不要直接託運！」</strong>：若退稅商品放在託運行李內，請先到<strong>報到櫃檯旁的「海關電子退稅自助機（Kiosk）」</strong>掃描護照確認。</div>
+                </div>
+                <div class="tax-step">
+                  <div class="step-num">3</div>
+                  <div><strong>海關確認結果</strong>：螢幕顯示綠色（免查驗）即可去託運行李；若被抽查顯示紅色，需將商品拿給海關人員目視檢查。</div>
+                </div>
+                <div class="tax-step">
+                  <div class="step-num">4</div>
+                  <div><strong>領取退稅款</strong>：依商店合作退稅方式，退回原刷卡信用卡、電子支付或機場指定處領現金（<strong>購買後 90 天內</strong>需攜帶出境）。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tax-block">
+              <h3>⚠️ 常見失敗地雷</h3>
+              <ul>
+                <li><strong>絕對不可在日本境內使用或拆吃退稅商品</strong>：抽查發現數量短少或已被開封使用，將無法退稅。</li>
+                <li><strong>液體類超過 100ml（化妝水、酒類）</strong>：務必放<strong>託運行李</strong>，並於託運前完成海關自助機掃描。</li>
+                <li><strong>信用卡／護照必須同一人</strong>：刷卡姓名須與護照完全一致，不可代刷退稅。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <section class="checklist-card">
+          <h2>✅ 行前待辦確認清單（自動儲存進度）</h2>
+          <div id="checklistGrid">${checklistHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById("dayTabs");
+      let html = tripData.map((d, i) =>
+        `<button class="tab-btn ${activeIndex === i ? 'active' : ''}" data-idx="${i}">${d.tab}</button>`
+      ).join("");
+      html += `<button class="tab-btn tax-tab ${activeIndex === 8 ? 'active' : ''}" data-idx="8">退稅須知</button>`;
+      tabs.innerHTML = html;
+
+      tabs.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeIndex = parseInt(btn.dataset.idx, 10);
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      const activeBtn = tabs.querySelector(".tab-btn.active");
+      if (activeBtn && typeof activeBtn.scrollIntoView === "function") { try { activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {} }
+    }
+
+    function renderPage() {
+      const content = document.getElementById("pageContent");
+
+      if (activeIndex === 8) {
+        content.innerHTML = renderTaxAndChecklistPage();
+        const saved = JSON.parse(localStorage.getItem("tokyo_kyoto_2026_v10_checks") || "{}");
+        content.querySelectorAll("#checklistGrid input").forEach(cb => {
+          cb.addEventListener("change", e => {
+            const i = e.target.dataset.idx;
+            saved[i] = e.target.checked;
+            localStorage.setItem("tokyo_kyoto_2026_v10_checks", JSON.stringify(saved));
+            e.target.closest(".check-item").classList.toggle("done", e.target.checked);
+          });
+        });
+        return;
+      }
+
+      const day = tripData[activeIndex];
+      let metaHtml = "";
+      if (day.flight || day.hotel) {
+        let hotelPart = "";
+        if (day.hotel) {
+          let mapBtn = day.hotelMap ? '<a class="hotel-map-btn" href="' + day.hotelMap + '" target="_blank" rel="noopener noreferrer">📍 開啟地圖</a>' : "";
+          hotelPart = '<div class="meta-pill hotel"><span>' + day.hotel + '</span>' + mapBtn + '</div>';
+        }
+        let flightPart = day.flight ? '<div class="meta-pill flight">' + day.flight + '</div>' : "";
+        metaHtml = '<div class="meta-grid">' + flightPart + hotelPart + '</div>';
+      }
+
+      content.innerHTML = `
+        ${metaHtml}
+        <article class="day-card">
+          <div class="day-header">
+            <div class="day-title">${day.date} — ${day.theme}</div>
+            <span class="day-badge">${day.cityName}</span>
+          </div>
+          ${day.tip ? `<div class="tip-box">${day.tip}</div>` : ""}
+          <div class="timeline">
+            ${day.events.map(ev => `
+              <div class="event">
+                <div class="event-time">${ev.time}</div>
+                <div class="event-body">
+                  <h3>${ev.title}</h3>
+                  ${ev.transit ? `<div class="badge-transit">🚆 <strong>交通轉乘：</strong>${ev.transit.replace(/\n/g, '<br>')}</div>` : ""}
+                  ${ev.food ? `<div class="badge-food">🍽️ <strong>餐飲推薦：</strong>${ev.food.replace(/\n/g, '<br>')}</div>` : ""}
+                  ${ev.note ? `<p class="event-note">${ev.note}</p>` : ""}
+                  ${ev.maps.map(m => `
+                    <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.q)}" target="_blank" rel="noopener noreferrer">📍 ${m.label}</a>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderBottomBar() {
+      document.getElementById("prevBtn").disabled = activeIndex === 0;
+      document.getElementById("nextBtn").disabled = activeIndex === TOTAL_PAGES - 1;
+      document.getElementById("pageIndicator").textContent = `${activeIndex + 1} / ${TOTAL_PAGES}`;
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderPage();
+      renderBottomBar();
+      loadWeather(activeIndex < tripData.length ? tripData[activeIndex] : null);
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (activeIndex > 0) { activeIndex--; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (activeIndex < TOTAL_PAGES - 1) { activeIndex++; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
