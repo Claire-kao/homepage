@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2026 東京・京都跨年行（V10 手機版面優化）</title>
+  <title>2026 東京・京都跨年行（V11 含陸地迪士尼 DPA 攻略）</title>
   <style>
     :root {
       --bg: #f4f8fc;
@@ -475,24 +475,42 @@
         ]
       },
       {
-        id: "day3", isoDate: "2026-12-27", tab: "12/27 迪士尼", date: "12/27 (日)",
+        id: "day3", isoDate: "2026-12-27", tab: "12/27 陸地迪士尼", date: "12/27 (日)",
         cityName: "東京（浦安）", lat: 35.6329, lon: 139.8804,
         flight: "",
         hotel: "🏨 住宿：三交インGrande東京浜松町（續住）",
         hotelMap: "https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E4%BA%A4%E3%82%A4%E3%83%B3Grande%E6%9D%B1%E4%BA%AC%E6%B5%9C%E6%9D%BE%E7%94%BA",
-        theme: "東京迪士尼夢幻整日",
-        tip: "💡 省時提醒：搭 JR 京葉線到「舞濱站」即可抵達。早上入園立刻在官方 App 抽「Standby Pass」或購買「DPA 尊享卡」節省排隊時間。",
+        theme: "東京迪士尼樂園（陸地）夢幻整日・DPA攻略",
+        tip: "💡 2026 重要異動：「40週年優先入場卡」已於 2026/8/31 終止，現在省排隊主要靠付費 DPA！聖誕活動已於 12/25 結束，當天為常態版演出。12/27 週日旺季人潮多，務必提前 45–60 分鐘排隊入園。",
         events: [
           {
-            time: "08:00", title: "東京迪士尼（入園）",
-            transit: "東京車站轉乘「JR 京葉線 / 武藏野線」至「舞濱站」（約 15 分鐘）。注意東京站京葉線月台較遠，預留 10 分鐘步行轉乘！",
-            food: "午餐建議：迪士尼園區內「紅心女王宴會大廳」（漢堡排/烤雞）或「廣場樓閣餐廳」。避開 12:00–13:00 尖峰，11:15 前用餐最快！",
-            note: "", maps: [{ label: "東京迪士尼", q: "Tokyo Disneyland" }]
+            time: "行前", title: "官方 App 必做準備（Tokyo Disney Resort App）",
+            transit: "📱 注意：官方 App 僅支援手機，不支援平板／iPad。",
+            note: "1. 註冊帳號並掃描匯入所有門票 QR Code（點 Scan Tickets）\n2. 建立群組（Group）把同行旅伴綁一起，方便統一買 DPA／抽籤\n3. 預先綁定信用卡（建議多備 1 張不同發卡組織的卡備用）",
+            maps: []
           },
           {
-            time: "18:00", title: "晚餐 & 等待夜間煙火（20:30）",
-            food: "晚餐建議：園區內「水晶宮餐廳」或邊逛邊吃煙燻火雞腿、米奇吉拿棒。天氣冷記得提前買熱飲。",
-            note: "", maps: []
+            time: "08:00", title: "東京迪士尼樂園（陸地）入園 3 連發",
+            transit: "東京車站轉乘「JR 京葉線 / 武藏野線」至「舞濱站」（約 15 分鐘）。注意東京站京葉線月台較遠，預留 10 分鐘步行轉乘！",
+            food: "午餐建議：「紅心女王宴會大廳」或「廣場樓閣餐廳」。避開 12:00–13:30 尖峰，11:15 前進場或用 App「Mobile Order」行動點餐免排隊！",
+            note: "一過閘門邊走邊操作 App：\n• 第 1 步：立刻買《美女與野獸「城堡奇緣」》DPA（¥2,500，最快賣完！）\n• 第 2 步：立刻抽「體驗報名（Entry Request）」免費抽選室內表演秀與明星見面會\n• 第 3 步：沒買 DPA 可直接快走去排《小熊維尼》或《杯麵歡樂之旅》",
+            maps: [{ label: "東京迪士尼樂園", q: "Tokyo Disneyland" }]
+          },
+          {
+            time: "DPA", title: "陸地 DPA 價格與規則速查（2026 參考價）",
+            note: "⚠️ 規則：入園後才能買；買完一張設施 DPA 後，需等 60 分鐘（或使用完畢）才能買下一張。\n• 美女與野獸「城堡奇緣」：¥2,500\n• 杯麵歡樂之旅 / 巨雷山 / 飛濺山 / 小熊維尼：¥1,500\n• 怪獸電力公司 / 幽靈公館：¥1,000\n• 夜間電子大遊行（指定觀賞區）：¥2,500\n※ 免費 Standby Pass 目前主要用於熱門商店限流。",
+            maps: []
+          },
+          {
+            time: "午後", title: "日間遊行《迪士尼眾彩交融》",
+            note: "支援購買 DPA 指定觀賞區，實際演出時間請依當日官方 App 公告為準。",
+            maps: []
+          },
+          {
+            time: "18:00", title: "晚餐・夜間電子大遊行《夢之光》・煙火",
+            food: "晚餐建議：園區內「水晶宮餐廳」或邊逛邊吃煙燻火雞腿、米奇吉拿棒。12 月底舞濱海風大、體感非常冷，記得備妥暖暖包與防風外套！",
+            note: "夜間電子大遊行支援購買 DPA 指定觀賞區（¥2,500）；夜間煙火施放時間與是否因天候取消，請以當日官方 App 為準。",
+            maps: []
           },
           {
             time: "21:00", title: "散場回市區",
@@ -760,7 +778,7 @@
     }
 
     function renderTaxAndChecklistPage() {
-      const saved = JSON.parse(localStorage.getItem("tokyo_kyoto_2026_v10_checks") || "{}");
+      const saved = JSON.parse(localStorage.getItem("tokyo_kyoto_2026_v11_checks") || "{}");
       const checklistHtml = checklistItems.map((text, idx) => `
         <label class="check-item ${saved[idx] ? 'done' : ''}">
           <input type="checkbox" data-idx="${idx}" ${saved[idx] ? 'checked' : ''} />
@@ -857,12 +875,12 @@
 
       if (activeIndex === 8) {
         content.innerHTML = renderTaxAndChecklistPage();
-        const saved = JSON.parse(localStorage.getItem("tokyo_kyoto_2026_v10_checks") || "{}");
+        const saved = JSON.parse(localStorage.getItem("tokyo_kyoto_2026_v11_checks") || "{}");
         content.querySelectorAll("#checklistGrid input").forEach(cb => {
           cb.addEventListener("change", e => {
             const i = e.target.dataset.idx;
             saved[i] = e.target.checked;
-            localStorage.setItem("tokyo_kyoto_2026_v10_checks", JSON.stringify(saved));
+            localStorage.setItem("tokyo_kyoto_2026_v11_checks", JSON.stringify(saved));
             e.target.closest(".check-item").classList.toggle("done", e.target.checked);
           });
         });
